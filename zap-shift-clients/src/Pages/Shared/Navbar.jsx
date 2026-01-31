@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router';
 import Logo from './Logo';
+import useAuth from '../../hooks/useAuth';
 
 const Navbar = () => {
+    const {user,signOutUser} = useAuth()
+    console.log(user)
     const navList = <>
         <li><NavLink>Service</NavLink></li>
         <li><NavLink to={'/Coverage'}>Coverage</NavLink></li>
@@ -10,6 +13,10 @@ const Navbar = () => {
         <li><NavLink>Pricing</NavLink></li>
         <li><NavLink>Be a Rider</NavLink></li>
     </>
+
+    const handleSignOut = () => {
+        signOutUser()
+    }
     return (
         <div className="navbar bg-white shadow-sm text-primary rounded-lg p-3">
             <div className="navbar-start">
@@ -31,8 +38,20 @@ const Navbar = () => {
                 </ul>
             </div>
             <div className="navbar-end gap-2">
-                <Link className='btn'>Sign in</Link>
-                <Link className='btn bg-[#CAEB66]'>Be a Rider</Link>
+                {
+                    user ? 
+                        <div className='flex gap-2'>
+                            <div className='border-2 border-dotted'>
+                                {user.displayName}
+                            </div>
+                            <button onClick={handleSignOut} className='btn'>Log out</button>
+                        </div>:
+                        <>
+                            <Link to={'/login'} className='btn'>Sign in</Link>
+                            <Link to={'/register'} className='btn bg-[#CAEB66]'>Be a Rider</Link>
+                        </>
+                }
+                
             </div>
         </div>
     );
