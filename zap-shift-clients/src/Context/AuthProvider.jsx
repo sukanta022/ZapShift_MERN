@@ -13,8 +13,8 @@ const AuthProvider = ({children}) => {
         return createUserWithEmailAndPassword(auth,email,password)
     }
 
-    const updateUserProfile = (result, profile) => {
-        return updateProfile(result, profile)
+    const updateUserProfile = (profile) => {
+        return updateProfile(auth.currentUser, profile)
     }
 
     const signInUser = (email, password) => {

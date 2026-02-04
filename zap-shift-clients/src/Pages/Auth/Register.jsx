@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router';
 import useAuth from '../../hooks/useAuth';
+import axios from 'axios';
 const Register = () => {
     const {createUser,updateUserProfile} = useAuth()
     const [showPassword, setShowPassword] = useState(false)
@@ -15,18 +16,31 @@ const Register = () => {
 
     const handleRegister = (data) => {
         console.log("After register", data)
-        const profile = {
-            displayName: data.name,
-            photoURL: " "
-        }
+        const profileImg = data.photo[0]
+        
+
         createUser(data.email, data.password)
         .then(result => {
             console.log(result)
-            updateUserProfile(result.user, profile)
-            .then(() => console.log("Account Registerd Successfully"))
-            .catch((error) => console.log(error.message))
-            navigate("/")
-            reset();
+            //store the img and get the photoUrl
+            const formData = new FormData()
+            formData.append("image", profileImg)
+            const img_API_URL = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_image_host_key}`
+
+            axios.post(img_API_URL, formData)
+            .then(res => {
+                console.log("After image upload", res.data.data.url)
+                const profile = {
+                    displayName: data.name,
+                    photoURL: res.data.data.url
+                }
+                updateUserProfile(profile)
+                .then(() => console.log("Account Registerd Successfully"))
+                .catch((error) => console.log(error.message))
+                navigate("/")
+                reset();
+            })
+
         })  
         .catch(error => console.log(error))
     }
@@ -45,7 +59,7 @@ const Register = () => {
                                 )}
                                 {/* Photo url */}
                                 <label className="label">Upload photo</label>
-                                <input type="file" className="file-input" />
+                                <input type="file" {...register("photo", {required:true})} className="file-input" />
                                 <label className="label">Email</label>
                                 {/* password */}
                                 <input type="email" {...register("email", {required: true})} className="input w-full" placeholder="Email" required/>
